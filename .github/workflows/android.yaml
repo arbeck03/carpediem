@@ -1,9 +1,6 @@
 name: android
 
-# Builds the phone and watch APKs and publishes them to the rolling
-# "android-latest" release, so the newest build is always at
-#   https://github.com/<repo>/releases/download/android-latest/cdmm-phone.apk
-#   https://github.com/<repo>/releases/download/android-latest/cdmm-watch.apk
+# Builds phone and watch APKs. Signed releases also update android-latest.
 on:
   push:
     branches: [main]
@@ -35,36 +32,55 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # One key for every build: Android only installs an update signed like
-      # the installed app. Store it once with:
-      #   base64 -w0 cdmm-release.jks | gh secret set ANDROID_KEYSTORE_B64
-      #   gh secret set ANDROID_KEYSTORE_PASSWORD
-      - name: Release key
+      - name: Select signing mode
+        id: signing
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "::error::ANDROID_KEYSTORE_B64 secret is missing"; exit 1; fi
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/cdmm.jks"
-          echo "CDMM_KEYSTORE=$RUNNER_TEMP/cdmm.jks" >> "$GITHUB_ENV"
+          if [[ -z "$KEYSTORE_B64" && -z "$KEYSTORE_PASSWORD" ]]; then
+            echo "::notice::Android release signing is disabled. Debug APKs will be available in the workflow artifacts."
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+          elif [[ -z "$KEYSTORE_B64" || -z "$KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Configure both ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD for release signing."
+            exit 1
+          else
+            umask 077
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/cdmm.jks"
+            echo "CDMM_KEYSTORE=$RUNNER_TEMP/cdmm.jks" >> "$GITHUB_ENV"
+            echo "variant=release" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build
         env:
           CDMM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CDMM_SERVER_URL: ${{ vars.CDMM_SERVER_URL }}
+          VARIANT: ${{ steps.signing.outputs.variant }}
         run: |
-          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.workers.max=4 :app:assembleRelease :wear:assembleRelease \
-            -PversionCode=${{ github.run_number }} -PversionName=0.1.${{ github.run_number }}
+          args=("-PversionCode=$GITHUB_RUN_NUMBER" "-PversionName=0.1.$GITHUB_RUN_NUMBER")
+          if [[ -n "$CDMM_SERVER_URL" ]]; then
+            args+=("-PcdmmServerUrl=$CDMM_SERVER_URL")
+          elif [[ "$VARIANT" == "release" ]]; then
+            echo "::error::Set the CDMM_SERVER_URL repository variable to the HTTPS origin before publishing a release."
+            exit 1
+          else
+            echo "::notice::Set CDMM_SERVER_URL to build debug APKs that connect to your server."
+          fi
+          task="assemble${VARIANT^}"
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.workers.max=4 ":app:$task" ":wear:$task" "${args[@]}"
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk out/cdmm-phone.apk
-          cp wear/build/outputs/apk/release/wear-release.apk out/cdmm-watch.apk
+          cp "app/build/outputs/apk/$VARIANT/app-$VARIANT.apk" out/cdmm-phone.apk
+          cp "wear/build/outputs/apk/$VARIANT/wear-$VARIANT.apk" out/cdmm-watch.apk
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: cdmm-apks
+          name: cdmm-apks-${{ steps.signing.outputs.variant }}
           path: android/out/*.apk
+          if-no-files-found: error
 
       - name: Publish android-latest
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.signing.outputs.variant == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
