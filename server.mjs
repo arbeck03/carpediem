@@ -72,6 +72,7 @@ const MIME = {
   '.ttf': 'font/ttf',
   '.txt': 'text/plain; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
+  '.apk': 'application/vnd.android.package-archive',
 }
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg', '.txt', '.map', '.ttf'])
 
@@ -107,21 +108,23 @@ function send(req, res, status, headers = {}, body = '') {
   res.end(req.method === 'HEAD' ? undefined : body)
 }
 
-/** Compressed copies of built files, made once per file and encoding (dist is read-only). */
+/** Compressed copies of built files, per file, version (mtime) and encoding. */
 const compressed = new Map()
 
-function encode(filePath, data, acceptEncoding) {
+function encode(filePath, version, data, acceptEncoding) {
   if (!COMPRESSIBLE.has(extname(filePath)) || data.length < 1024) return null
   const accepts = String(acceptEncoding || '')
   const encoding = /\bbr\b/.test(accepts) ? 'br' : /\bgzip\b/.test(accepts) ? 'gzip' : null
   if (!encoding) return null
+  // The mtime is part of the key, so a rebuild without a restart is never served stale.
   const key = `${encoding}:${filePath}`
-  let body = compressed.get(key)
+  const entry = compressed.get(key)
+  let body = entry?.version === version ? entry.body : null
   if (!body) {
     body = encoding === 'br'
       ? brotliCompressSync(data, { params: { [zlib.BROTLI_PARAM_QUALITY]: 9 } })
       : gzipSync(data, { level: 9 })
-    compressed.set(key, body)
+    compressed.set(key, { version, body })
   }
   return { encoding, body }
 }
@@ -155,7 +158,7 @@ async function serveStatic(req, res, urlPath) {
   }
 
   try {
-    const data = await readFile(filePath)
+    const [data, info] = await Promise.all([readFile(filePath), stat(filePath)])
     // Only Vite's content-hashed bundles may be cached forever; everything else
     // (index.html, sw.js, manifest, icons) keeps its URL across releases.
     const hashed = filePath.startsWith(join(ROOT, 'assets') + sep)
@@ -164,7 +167,7 @@ async function serveStatic(req, res, urlPath) {
       'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
       Vary: 'Accept-Encoding',
     }
-    const packed = encode(filePath, data, req.headers['accept-encoding'])
+    const packed = encode(filePath, info.mtimeMs, data, req.headers['accept-encoding'])
     if (packed) headers['Content-Encoding'] = packed.encoding
     send(req, res, 200, headers, packed ? packed.body : data)
   } catch {

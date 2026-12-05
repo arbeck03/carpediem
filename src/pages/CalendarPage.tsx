@@ -1405,7 +1405,7 @@ export function CalendarPage() {
           end={creatingEvent.end}
           kind={creatingEvent.kind}
           subjects={subjects}
-          onChange={({ end, kind }) => setCreatingEvent((c) => (c ? { ...c, end, kind } : c))}
+          onChange={({ start, end, kind }) => setCreatingEvent((c) => (c ? { ...c, start, end, kind } : c))}
           onPick={(id) => {
             const subject = subjects.find((s) => s.id === id);
             if (!subject || !creatingEvent.end) return;

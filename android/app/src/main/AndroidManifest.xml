@@ -48,7 +48,7 @@
             android:targetActivity=".AssistantActivity"
             android:enabled="${cdmmPreviewEnabled}"
             android:exported="true"
-            android:label="CDMM Test · Помощник">
+            android:label="CDMM Debug · Помощник">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -54,6 +54,17 @@ const MIN_HOUR_HEIGHT = 24;
 const MOBILE_SCALE = 2.5;
 /** Phones: a fixed, readable hour height — the day scrolls instead of squeezing to fit. */
 const MOBILE_HOUR_HEIGHT = 56;
+/**
+ * Gap labels between real blocks. A gap tall enough for it gets a dashed box
+ * with a coffee icon; a shorter one a small "N min" tag on the column's right
+ * edge. Chosen by pixel height, not minutes, so the rule holds at any hour
+ * height (desktop stretches hours to fill the window). Phone: 23px is 25 min
+ * at 56 px/h. Desktop uses the same look at its larger type size.
+ */
+const GAP_STYLE = {
+  phone: { boxMin: 23, inset: '3px 6px', radius: 6, font: 10, line: 12, icon: 12, tagH: 14, tagPad: 6, tagRight: 12 },
+  desktop: { boxMin: 30, inset: '4px 8px', radius: 8, font: 12, line: 16, icon: 15, tagH: 18, tagPad: 8, tagRight: 14 },
+} as const;
 const SNAP = 15;
 const LONG_PRESS_MS = 400;
 const TOUCH_MOVE_THRESHOLD = 8;
@@ -661,17 +672,38 @@ export function Timeline({ events, subjects, date, activeSession, onEventClick, 
           ))}
 
           {/* Gap indicators (real column only) */}
-          {gapIndicators.map((gap, i) => (
-            <div
-              key={i}
-              className="absolute left-0 w-1/2 flex items-center justify-center pointer-events-none"
-              style={{ top: `${gap.top}px`, height: `${gap.height}px` }}
-            >
-              <span className="font-label-sm text-label-sm lg:text-meta max-lg:!text-[10px] max-lg:leading-none text-on-surface-variant italic">
-                {gap.duration} {translate("min gap")}
-              </span>
-            </div>
-          ))}
+          {gapIndicators.map((gap, i) => {
+            const g = isMobile ? GAP_STYLE.phone : GAP_STYLE.desktop;
+            const column = single ? 'left-0 right-0' : 'left-0 w-1/2';
+            const text = { fontSize: g.font, lineHeight: `${g.line}px`, fontWeight: 500, whiteSpace: 'nowrap' } as const;
+            return gap.height >= g.boxMin ? (
+              <div key={i} className={`absolute ${column} pointer-events-none`} style={{ top: gap.top, height: gap.height, padding: g.inset, boxSizing: 'border-box' }}>
+                <span
+                  style={{
+                    ...text, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, boxSizing: 'border-box',
+                    border: '1px dashed var(--color-outline)', borderRadius: g.radius, color: 'var(--color-on-surface-variant)', overflow: 'hidden',
+                  }}
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: g.icon }}>coffee</span>
+                  <span>{gap.duration} {translate("min gap")}</span>
+                </span>
+              </div>
+            ) : (
+              // Too short for a box: a tag on the column's right edge, over the blocks.
+              <div key={i} className={`absolute ${column} pointer-events-none`} style={{ top: gap.top, height: gap.height, zIndex: 25 }}>
+                <span
+                  style={{
+                    ...text, position: 'absolute', right: g.tagRight, top: '50%', transform: 'translateY(-50%)', height: g.tagH, boxSizing: 'border-box',
+                    padding: `0 ${g.tagPad}px`, display: 'flex', alignItems: 'center',
+                    border: '1px solid var(--color-outline)', borderRadius: g.tagH / 2, background: 'var(--color-surface-container-high)',
+                    color: 'var(--color-on-surface)',
+                  }}
+                >
+                  {translate("%1 min", gap.duration)}
+                </span>
+              </div>
+            );
+          })}
 
           {/* Single-kind mode: one full-width column, no split. The live
               session block is real — hidden in plan-only mode. */}

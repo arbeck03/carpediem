@@ -45,7 +45,7 @@ function MobileSessionRatingPrompt({ subjectName, minutes, onRate, onSkip, onUnd
       className="!gap-4"
       above={
         onUndo && (
-          <div className="m-toast animate-pop-in" role="status" style={{ top: 16 }}>
+          <div className="m-toast undo animate-pop-in" role="status" style={{ top: 16 }}>
             <span className="flex-1 m-tr">{translate("Session saved to the calendar")}</span>
             <button type="button" className="m-btn" onClick={onUndo}>{translate("Undo")}</button>
           </div>

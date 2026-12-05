@@ -11,7 +11,7 @@ android {
     defaultConfig {
         applicationId = "app.cdmm.client"
         if (previewServer != null) applicationIdSuffix = ".preview"
-        manifestPlaceholders["cdmmLabel"] = if (previewServer == null) "CDMM" else "CDMM Test"
+        manifestPlaceholders["cdmmLabel"] = if (previewServer == null) "CDMM" else "CDMM Debug"
         manifestPlaceholders["cdmmPreviewEnabled"] = (previewServer != null).toString()
         resValue("string", "cdmm_preview_server", previewServer.orEmpty())
         minSdk = 26

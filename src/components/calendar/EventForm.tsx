@@ -14,6 +14,7 @@ import { useIsMobile } from '../../hooks/useIsMobile';
 import { Sheet } from '../mobile/Sheet';
 import { ExpandRow } from '../mobile/ExpandRow';
 import { PickerCard } from '../mobile/PickerCard';
+import { TimeCard, TimeRangeSheet } from '../mobile/TimeRangeSheet';
 
 export interface EventRecurrence {
   freq: RepeatFreq;
@@ -112,6 +113,8 @@ export function EventForm({ event, defaultSubjectId, defaultDate, defaultEnd, de
   const [repeat, setRepeat] = useState<RepeatFreq>(series?.freq ?? 'none');
   const [repeatUntil, setRepeatUntil] = useState(series?.until ?? '');
   const [error, setError] = useState<string | null>(null);
+  /** Phone: which end the drag-on-day time picker is open on. */
+  const [pickingTime, setPickingTime] = useState<'start' | 'end' | null>(null);
   // A custom time is stored as an arbitrary lead before the start, so it
   // moves with the event and applies to every occurrence of a series.
   const [notifyItems, setNotifyItems] = useState<NotifyItem[]>(() =>
@@ -271,10 +274,15 @@ export function EventForm({ event, defaultSubjectId, defaultDate, defaultEnd, de
       setError(null);
     };
     const nextDay = endDate > startDate;
+    // The picker works on whole Dates; a missing or inverted end becomes an hour.
+    const pickerStart = combine(startDate, startTime);
+    const pickedEnd = combine(endDate, endTime);
+    const pickerEnd = pickedEnd > pickerStart ? pickedEnd : new Date(pickerStart.getTime() + 60 * 60000);
     const shortDate = (v: string) => new Date(`${v}T00:00`).toLocaleDateString(uiLocale, { day: 'numeric', month: 'short' });
     const custom = subjectSel === CUSTOM_SUBJECT;
     const remind = notifySummary(notifyItems);
     return (
+      <>
       <Sheet label={event ? translate("Edit event") : translate("New event")} onClose={onCancel} tall>
         <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="flex-1 flex flex-col" style={{ gap: 14 }}>
           <div className="m-shd">
@@ -339,8 +347,8 @@ export function EventForm({ event, defaultSubjectId, defaultDate, defaultEnd, de
           </div>
 
           <div className="flex" style={{ gap: 8 }}>
-            <PickerCard className="flex-1 min-w-0" label={translate("Starts")} type="time" value={startTime} display={startTime} onChange={(v) => setTimes(startDate, v, endTime)} />
-            <PickerCard className="flex-1 min-w-0" label={translate("Ends")} type="time" value={endTime} display={endTime} note={nextDay ? '+1 day' : undefined} onChange={(v) => setTimes(startDate, startTime, v)} />
+            <TimeCard label={translate("Starts")} value={startTime} onClick={() => setPickingTime('start')} />
+            <TimeCard label={translate("Ends")} value={endTime} note={nextDay ? translate("+1 day") : undefined} onClick={() => setPickingTime('end')} />
             <PickerCard className="flex-none" label={translate("Date")} type="date" value={startDate} display={shortDate(startDate)} onChange={(v) => setTimes(v, startTime, endTime)} />
           </div>
 
@@ -431,6 +439,27 @@ export function EventForm({ event, defaultSubjectId, defaultDate, defaultEnd, de
           </div>
         </form>
       </Sheet>
+      {/* Outside the form, so its keys and clicks never reach the form's handlers. */}
+      {pickingTime && (
+        <TimeRangeSheet
+          start={pickerStart}
+          end={pickerEnd}
+          kind={kind}
+          subjects={subjects}
+          excludeId={event?.id}
+          initial={pickingTime}
+          onDone={({ start, end }) => {
+            setStartDate(toLocalInputValue(start, 'date'));
+            setStartTime(toLocalInputValue(start, 'time'));
+            setEndDate(toLocalInputValue(end, 'date'));
+            setEndTime(toLocalInputValue(end, 'time'));
+            setError(null);
+            setPickingTime(null);
+          }}
+          onClose={() => setPickingTime(null)}
+        />
+      )}
+      </>
     );
   }
 
