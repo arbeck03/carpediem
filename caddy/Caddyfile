@@ -1,0 +1,3 @@
+{$CDMM_HOST:localhost} {
+	reverse_proxy cdmm:5173
+}

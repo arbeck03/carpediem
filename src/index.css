@@ -1,0 +1,1304 @@
+/* Material Symbols in a low-priority layer: Google's stylesheet sets
+ * `font-size: 24px` on .material-symbols-outlined, which (unlayered) would
+ * beat our size utilities. In a layer declared before Tailwind's, the
+ * utilities layer wins and per-usage text-[Npx] applies. */
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap') layer(symbols);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* Base spacing step scaled ×0.8 for the compact desktop density: every
+   * spacing-based utility (p-*, m-*, gap-*, w-12, pl-72, …) shrinks 20%. */
+  --spacing: 0.2rem;
+
+  --color-background: #f4f1ea;
+  --color-on-background: #1f1d19;
+  --color-surface: #faf8f4;
+  --color-surface-dim: #e6e1d7;
+  --color-surface-bright: #ffffff;
+  --color-surface-variant: #ede9e1;
+  --color-on-surface: #1f1d19;
+  --color-on-surface-variant: #5e594f;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f8f6f1;
+  --color-surface-container: #f0ece4;
+  --color-surface-container-high: #e9e4da;
+  --color-surface-container-highest: #dfd9cd;
+  --color-inverse-surface: #1f1d19;
+  --color-inverse-on-surface: #f4f1ea;
+  --color-inverse-primary: #e9826a;
+  --color-scrim: rgba(31, 29, 25, 0.4);
+
+  --color-primary: #b04a34;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #f7dcd3;
+  --color-on-primary-container: #4a1a10;
+  --color-primary-fixed: #e9826a;
+  --color-primary-fixed-dim: #b04a34;
+  --color-on-primary-fixed: #1f1d19;
+  --color-on-primary-fixed-variant: #4a1a10;
+
+  --color-secondary: #6f695e;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #e8dfd2;
+  --color-on-secondary-container: #1f1d19;
+  --color-secondary-fixed: #e8dfd2;
+  --color-secondary-fixed-dim: #8c857a;
+  --color-on-secondary-fixed: #1f1d19;
+  --color-on-secondary-fixed-variant: #3d3932;
+
+  --color-tertiary: #6f695e;
+  --color-tertiary-container: #ede9e1;
+  --color-tertiary-fixed: #ede9e1;
+  --color-tertiary-fixed-dim: #a39d92;
+
+  --color-error: #b3261e;
+  --color-on-error: #ffffff;
+  --color-error-container: #f9deda;
+  --color-on-error-container: #5c1410;
+
+  --color-success: #2e7d5b;
+
+  --color-outline: #8c867b;
+  --color-outline-variant: #e2dcd1;
+
+  --color-surface-tint: #b04a34;
+
+  --color-now: #1f8a5f;
+
+  --color-heatmap-0: #ece7de;
+  --color-heatmap-1: #cde5d7;
+  --color-heatmap-2: #93c8ac;
+  --color-heatmap-3: #4f9a76;
+  --color-heatmap-4: #23664a;
+
+  --font-body-sm: "Inter", system-ui, sans-serif;
+  --font-body-md: "Inter", system-ui, sans-serif;
+  --font-body-lg: "Inter", system-ui, sans-serif;
+  --font-label-sm: "Inter", "Space Grotesk", sans-serif;
+  --font-label-md: "Inter", "Space Grotesk", sans-serif;
+  --font-headline-md: "Inter", "Space Grotesk", sans-serif;
+  --font-headline-lg: "Inter", "Space Grotesk", sans-serif;
+  --font-headline-lg-mobile: "Inter", "Space Grotesk", sans-serif;
+  --font-display-lg: "Inter", "Space Grotesk", sans-serif;
+  /* Desktop type, next: titles, big numbers and the wordmark (Inter, set
+   * bold and tight). */
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: 0.1rem;
+  --radius-lg: 0.2rem;
+  --radius-xl: 0.4rem;
+  --radius-full: 0.6rem;
+
+  /* Material elevation levels. */
+  --shadow-elev-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px 1px rgb(0 0 0 / 0.06);
+  --shadow-elev-2: 0 1px 3px rgb(0 0 0 / 0.1), 0 4px 8px 3px rgb(0 0 0 / 0.08);
+  --shadow-elev-3: 0 4px 8px 3px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+@media (max-width: calc(1024px - 1px)) {
+  :root {
+    --radius-2xl: 0.75rem;
+  }
+}
+
+@utility font-body-sm {
+  font-family: var(--font-body-sm);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+@utility font-body-md {
+  font-family: var(--font-body-md);
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+}
+
+@utility font-body-sm {
+  font-family: var(--font-body-sm);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+@utility font-body-md {
+  font-family: var(--font-body-md);
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+}
+
+@utility font-body-lg {
+  font-family: var(--font-body-lg);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+@utility font-label-sm {
+  font-family: var(--font-label-sm);
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+@utility font-label-md {
+  font-family: var(--font-label-md);
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+@utility font-headline-md {
+  font-family: var(--font-headline-md);
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+@utility font-headline-lg {
+  font-family: var(--font-headline-lg);
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+@utility font-headline-lg-mobile {
+  font-family: var(--font-headline-lg-mobile);
+  font-size: 22px;
+  line-height: 29px;
+  font-weight: 600;
+}
+
+@utility font-display-lg {
+  font-family: var(--font-display-lg);
+  font-size: 38px;
+  line-height: 42px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+@utility text-body-sm {
+  font-size: 11px;
+  line-height: 16px;
+}
+
+@utility text-body-md {
+  font-size: 13px;
+  line-height: 19px;
+}
+
+@utility text-body-lg {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+@utility text-label-sm {
+  font-size: 10px;
+  line-height: 13px;
+}
+
+@utility text-label-md {
+  font-size: 11px;
+  line-height: 13px;
+  letter-spacing: 0.05em;
+}
+
+@utility text-headline-md {
+  font-size: 19px;
+  line-height: 26px;
+}
+
+@utility text-headline-lg {
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+
+@utility text-headline-lg-mobile {
+  font-size: 22px;
+  line-height: 29px;
+}
+
+@utility text-display-lg {
+  font-size: 38px;
+  line-height: 45px;
+  letter-spacing: -0.02em;
+}
+
+/* Desktop type, next (Claude Design "Type-Next"). Each role sets every font
+ * property, text-transform included, so on shared markup `lg:text-caption`
+ * fully replaces the phone's caps label above it. Inter is the voice (bold
+ * and tight in titles, plain in text); JetBrains Mono only for time that
+ * ticks. Caps only on .eyebrow. */
+@utility text-title {
+  font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 700;
+  letter-spacing: -0.025em; text-transform: none;
+}
+@utility text-date {
+  font-family: var(--font-display); font-size: 24px; line-height: 30px; font-weight: 600;
+  letter-spacing: -0.02em; text-transform: none;
+}
+/* Dialog titles, the subject name in its panel. */
+@utility text-heading {
+  font-family: var(--font-display); font-size: 20px; line-height: 26px; font-weight: 600;
+  letter-spacing: -0.018em; text-transform: none;
+}
+@utility text-stat {
+  font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600;
+  letter-spacing: -0.02em; text-transform: none; font-variant-numeric: tabular-nums;
+}
+/* A headline number (this week in the subject panel). */
+@utility text-big {
+  font-family: var(--font-display); font-size: 30px; line-height: 34px; font-weight: 700;
+  letter-spacing: -0.03em; text-transform: none; font-variant-numeric: tabular-nums;
+}
+@utility text-section {
+  font-family: var(--font-display); font-size: 15px; line-height: 20px; font-weight: 600;
+  letter-spacing: -0.01em; text-transform: none;
+}
+@utility text-body {
+  font-family: var(--font-body-md); font-size: 14px; line-height: 21px; font-weight: 400;
+  letter-spacing: 0; text-transform: none;
+}
+/* Page subtitle, the Focus quality sentence. */
+@utility text-lead {
+  font-family: var(--font-body-md); font-size: 15px; line-height: 23px; font-weight: 400;
+  letter-spacing: 0; text-transform: none;
+}
+@utility text-meta {
+  font-family: var(--font-body-md); font-size: 12.5px; line-height: 18px; font-weight: 400;
+  letter-spacing: 0; text-transform: none;
+}
+@utility text-caption {
+  font-family: var(--font-body-md); font-size: 12px; line-height: 16px; font-weight: 500;
+  letter-spacing: 0; text-transform: none;
+}
+/* Buttons and the chosen segment; text-tab is an unchosen segment. */
+@utility text-control {
+  font-family: var(--font-body-md); font-size: 13px; line-height: 18px; font-weight: 600;
+  letter-spacing: 0; text-transform: none;
+}
+@utility text-tab {
+  font-family: var(--font-body-md); font-size: 13px; line-height: 18px; font-weight: 500;
+  letter-spacing: 0; text-transform: none;
+}
+@utility eyebrow {
+  font-family: var(--font-body-md); font-size: 11px; line-height: 14px; font-weight: 600;
+  letter-spacing: 0.09em; text-transform: uppercase;
+}
+@utility text-timer {
+  font-family: var(--font-mono); font-size: 30px; line-height: 34px; font-weight: 500;
+  letter-spacing: -0.04em; text-transform: none; font-variant-numeric: tabular-nums;
+}
+@utility text-tick {
+  font-family: var(--font-body-md); font-size: 10.5px; font-weight: 500;
+  letter-spacing: -0.02em; text-transform: none;
+}
+
+@utility rounded-xs {
+  border-radius: 0.1rem;
+}
+
+@utility rounded {
+  border-radius: 0.1rem;
+}
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    font-family: var(--font-body-md);
+    font-size: 13px;
+    line-height: 19px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  @media (min-width: 1024px) {
+    body {
+      font-size: 14px;
+      line-height: 21px;
+      font-feature-settings: "ss01", "cv05";
+    }
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Focus Room dark — becomes the implicit default theme (data-theme="dark"). */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #0B0B0A;
+  --color-on-background: #F1EEE7;
+  --color-surface: #111110;
+  --color-surface-dim: #0B0B0A;
+  --color-surface-bright: #20201D;
+  --color-surface-variant: #181816;
+  --color-on-surface: #F1EEE7;
+  --color-on-surface-variant: #A9A59C;
+  --color-surface-container-lowest: #111110;
+  --color-surface-container-low: #141414;
+  --color-surface-container: #181816;
+  --color-surface-container-high: #1C1C19;
+  --color-surface-container-highest: #20201D;
+  --color-inverse-surface: #F1EEE7;
+  --color-inverse-on-surface: #0B0B0A;
+  --color-inverse-primary: #E9826A;
+  --color-scrim: rgba(11, 11, 10, 0.7);
+
+  --color-primary: #E9826A;
+  --color-on-primary: #0B0B0A;
+  --color-primary-container: #3A201B;
+  --color-on-primary-container: #F1EEE7;
+  --color-primary-fixed: #E9826A;
+  --color-primary-fixed-dim: #A85A44;
+  --color-on-primary-fixed: #0B0B0A;
+  --color-on-primary-fixed-variant: #3A201B;
+
+  --color-secondary: #A9A59C;
+  --color-on-secondary: #0B0B0A;
+  --color-secondary-container: #292824;
+  --color-on-secondary-container: #F1EEE7;
+  --color-secondary-fixed: #A9A59C;
+  --color-secondary-fixed-dim: #706D66;
+  --color-on-secondary-fixed: #0B0B0A;
+  --color-on-secondary-fixed-variant: #3A3833;
+
+  --color-tertiary: #A9A59C;
+  --color-tertiary-container: #20201D;
+  --color-tertiary-fixed: #A9A59C;
+  --color-tertiary-fixed-dim: #706D66;
+
+  --color-error: #E07A7A;
+  --color-on-error: #0B0B0A;
+  --color-error-container: #3A201B;
+  --color-on-error-container: #F1EEE7;
+
+  --color-success: #8FD3B5;
+
+  /* Design-system contrast fix (tokens.json, 2026-10-10): ≥3:1 on every dark
+   * ground for switch tracks and checkbox rings. */
+  --color-outline: #67645B;
+  --color-outline-variant: #292824;
+
+  --color-surface-tint: #A9A59C;
+
+  --color-now: #8FD3B5;
+
+  --color-heatmap-0: #181816;
+  --color-heatmap-1: #2A3530;
+  --color-heatmap-2: #3E5A4C;
+  --color-heatmap-3: #5E8A72;
+  --color-heatmap-4: #8FD3B5;
+}
+
+/* Logo B3 (components/common/Logo.tsx). The bare mark follows the theme;
+ * the near-black tile always carries the dark set. */
+:root {
+  --logo-a: #B04A34;
+  --logo-b: #C9814E;
+  --logo-c: #9A3F2B;
+  --logo-done-a: #D7AB9D;
+  --logo-done-b: #DDB89C;
+  --logo-now: #1F8A5F;
+}
+html[data-theme='dark'],
+.logo-tile {
+  --logo-a: #E9826A;
+  --logo-b: #E0975A;
+  --logo-c: #D16A4E;
+  --logo-done-a: #683D32;
+  --logo-done-b: #653F2C;
+  --logo-now: #8FD3B5;
+}
+
+/* Hide scrollbars throughout the app while preserving native scrolling. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Icons are ligatures: until the icon font arrives the browser prints their
+ * names ("calendar_today") in a fallback font. Keep them invisible until
+ * main.tsx sees the font loaded, in a square box (the size of the real glyph)
+ * so nothing shifts when they appear. Layered so w-* utilities still win. */
+@layer base {
+  .material-symbols-outlined {
+    width: 1em;
+    overflow: hidden;
+  }
+}
+html:not(.icons-ready) .material-symbols-outlined {
+  visibility: hidden;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---- Restrained motion: short travel, no overshoot ----
+ * Desktop entrances settle in 220ms; small responses take 140ms.
+ * Modal exits and Notes resizing use the same curve via the Web Animations API.
+ * All motion respects prefers-reduced-motion.
+ *
+ * Existing mount utilities remain shared with the phone.
+ * ---- Motion system (no dependencies) ----
+ * Mount animations run once per element mount (React re-renders don't
+ * restart them unless the key changes). Stagger via inline
+ * `animationDelay`; every utility uses fill-mode `backwards` so delayed
+ * elements stay hidden until their turn without overriding inline
+ * transforms (drag) after finishing. */
+
+@keyframes cdmm-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cdmm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cdmm-pop-in {
+  from { opacity: 0; transform: scale(0.985) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes cdmm-slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cdmm-toast-in {
+  from { opacity: 0; transform: translateY(calc(100% + 16px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cdmm-toast-out {
+  to { opacity: 0; transform: translateY(calc(100% + 16px)); }
+}
+
+@keyframes cdmm-toast-bar {
+  to { transform: scaleX(0); }
+}
+
+@keyframes cdmm-view-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cdmm-event-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cdmm-bar-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes cdmm-bar-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes cdmm-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.animate-fade-up { animation: cdmm-fade-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.animate-fade-in { animation: cdmm-fade-in 0.25s ease-out backwards; }
+.animate-pop-in { animation: cdmm-pop-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.animate-slide-up { animation: cdmm-slide-up 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.animate-view-enter { animation: cdmm-view-enter 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.animate-event-in { animation: cdmm-event-in 0.22s ease-out backwards; transform-origin: top center; }
+/* Closing copy of a sheet/dialog: static, inert, never interactive. */
+.sheet-ghost, .sheet-ghost * { animation: none !important; transition: none !important; pointer-events: none !important; }
+.animate-bar-grow-y { animation: cdmm-bar-grow-y 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; transform-origin: bottom; }
+.animate-bar-grow-x { animation: cdmm-bar-grow-x 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; transform-origin: left; }
+.animate-breathe { animation: cdmm-breathe 2.2s ease-in-out infinite; }
+
+/* Backdrop of every overlay window: the visible area above the on-screen
+   keyboard (see services/keyboardInset.ts), not the full layout viewport. */
+.overlay-root {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vv-top, 0px);
+  height: var(--vv-height, 100%);
+}
+
+@layer base {
+  /* Tactile press on every button; transform-only so drag math
+   * (clientX/Y deltas) and layout are unaffected. */
+  button:not(:disabled) {
+    transition-property: transform, opacity, background-color, border-color, color, box-shadow;
+    transition-duration: 0.15s;
+    transition-timing-function: ease-out;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.96);
+  }
+}
+
+/* Opt out of the press-scale for tiny inline controls (task rows). */
+.no-press:active {
+  transform: none;
+}
+
+@keyframes cdmm-scrim-in {
+  from { background-color: transparent; }
+}
+@keyframes cdmm-desktop-from-right {
+  from { opacity: 0; transform: translateX(6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes cdmm-desktop-from-left {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes cdmm-check-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (min-width: 1024px) {
+  .page-from-right { animation: cdmm-desktop-from-right 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .page-from-left { animation: cdmm-desktop-from-left 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+  /* Animate the scrim separately: content stays sharp while the backdrop fades. */
+  .overlay-root.bg-scrim:not(.sheet-ghost) {
+    animation: cdmm-scrim-in 180ms ease-out backwards;
+  }
+  .desktop-result-in { animation: cdmm-fade-up 180ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .notes-panel { overflow: hidden; }
+  .notes-toolbar-in, .desktop-date-in, .calendar-event-in { animation: cdmm-fade-in 160ms ease-out backwards; }
+
+  .desktop-nav-link {
+    transition: background-color 160ms ease-out, color 160ms ease-out;
+  }
+  [role="checkbox"][aria-checked="true"] > .material-symbols-outlined {
+    animation: cdmm-check-in 140ms ease-out backwards;
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* Press feedback is small and quick; .no-press keeps task rows still. */
+  button:not(:disabled):not(.no-press) {
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 140ms ease-out, border-color 140ms ease-out,
+      color 140ms ease-out, opacity 140ms ease-out, box-shadow 140ms ease-out;
+  }
+  button:not(:disabled):not(.no-press):active {
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active { transform: none !important; scale: 1 !important; }
+}
+
+/* NOTE: banani mockups are ~15% denser than a default desktop layout, but
+ * that density was previously achieved with `body { zoom: 0.85 }` — removed:
+ * a CSS zoom shrinks the painted app to 85% of the window, leaving a dead
+ * canvas band (bottom + right) that no grid can ever fill, and it corrupts
+ * pointer math (visual px vs layout px). Density now comes from the type
+ * scale and spacing tokens directly. */
+
+.study-timer {
+  font-size: clamp(3rem, min(calc((100vw - 26rem) / 9.5), 14vh), 11rem);
+}
+
+@media (max-width: 1023px) {
+  .study-timer {
+    font-size: clamp(1.5rem, min(calc((100vw - 8rem) / 9.5), 7vh), 5.5rem);
+  }
+}
+
+/* Mobile: suppress text selection / long-press copy callout so holds are
+ * free for gestures (event drag), editable fields keep selection. */
+@media (max-width: 1023px) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/* No pinch or double-tap zoom anywhere (iOS PWA included), and no sideways
+ * page drag: the root only pans vertically and clips anything wider than the
+ * viewport. Inner scroll containers (e.g. note code blocks) keep their own
+ * touch-action, since it's only intersected up to the nearest scroller. */
+html, body {
+  touch-action: pan-y;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+
+/* Typed so the spring panes' edge fades (below) can animate. */
+@property --fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Every mobile page scrolls inside its own overflow-y-auto pane, where the
+ * root rule above doesn't reach (touch-action stops at the nearest scroller)
+ * and overflow-x computes to auto — so iOS let the pane's content drag
+ * sideways. Vertical scrollers are vertical-only, and never rubber-band
+ * (overscroll `contain` still bounces the pane itself; `none` doesn't), so a
+ * pane that fits on screen stays put. */
+@media (max-width: 1023px) {
+  :is(.overflow-y-auto, .overflow-y-scroll, .max-lg\:overflow-y-auto):not(.max-lg\:overflow-visible, .max-lg\:overflow-hidden) {
+    overflow-x: hidden;
+    touch-action: pan-y;
+    overscroll-behavior: none;
+  }
+
+  /* Spring panes (useOverscrollSpring): content fades out over the last
+   * 28px at each edge instead of being cut at a hard line (which read as a
+   * stray border under the header and above the nav). The hook sets
+   * .at-top / .at-bottom, so an edge only fades while there is more to
+   * scroll to — the first and last items are never dimmed. */
+  .overscroll-spring {
+    --fade-top: 28px;
+    --fade-bottom: 28px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    transition: --fade-top 200ms ease, --fade-bottom 200ms ease;
+  }
+  .overscroll-spring.at-top {
+    --fade-top: 0px;
+  }
+  .overscroll-spring.at-bottom {
+    --fade-bottom: 0px;
+  }
+
+  /* ...and they get the browser's own edge bounce back (iOS rubber-band,
+   * Android stretch), overriding `none` above. `contain` still stops it
+   * chaining to the page. Native bounce rides with the scroll and fling on
+   * the compositor, so it has no pause at the edge; a pane whose content
+   * fits doesn't bounce natively, and the hook springs that one itself.
+   * Same selector shape as the rule above so this one wins. */
+  .overscroll-spring:is(.overflow-y-auto, .overflow-y-scroll, .max-lg\:overflow-y-auto) {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* SwipePager: the page turn is the browser's own sideways scroll. No
+ * scrollbar flashing under the timeline, and no edge rubber-band: the pager
+ * is re-centred after every turn, so an edge is only ever a page it turns to. */
+.swipe-pager {
+  scrollbar-width: none;
+  overscroll-behavior-x: none;
+}
+.swipe-pager::-webkit-scrollbar {
+  display: none;
+}
+/* A page's own vertical scroller must let sideways pans through to the pager
+ * (the phone rule above makes every vertical scroller pan-y only). Rows that
+ * swipe sideways themselves (SwipeRow) keep pan-y and stay out of it. */
+.swipe-pager :is(.overflow-y-auto, .overflow-y-scroll, .max-lg\:overflow-y-auto) {
+  touch-action: pan-x pan-y;
+  /* These panes have no horizontal range. Let a sideways gesture chain to
+   * the pager; the mobile scroller rule's `none` otherwise traps it here. */
+  overscroll-behavior-x: auto;
+}
+/* In a vertical pager (month / year) a page's own scroller hands a swipe
+ * that starts at its end over to the pager, which turns the page. */
+.swipe-pager-y :is(.overflow-y-auto, .overflow-y-scroll, .max-lg\:overflow-y-auto) {
+  overscroll-behavior-y: auto;
+}
+
+
+/* Day numbers inside activity-calendar cells: the two darkest light-theme
+ * levels and the two lightest dark-theme levels flip to stay readable. */
+.heat-num-hi {
+  color: #fff;
+}
+html[data-theme='dark'] .heat-num-hi {
+  color: #0b0b0a;
+}
+
+[data-todo-quadrant] [data-todo-task] {
+  cursor: grab;
+  user-select: none;
+}
+
+[data-todo-dragging],
+[data-todo-dragging] * {
+  cursor: grabbing !important;
+}
+
+.task-progress-slider {
+  --task-progress-track: linear-gradient(
+    to right,
+    var(--color-primary) var(--task-progress),
+    var(--color-outline-variant) var(--task-progress)
+  );
+  appearance: none;
+  background: transparent;
+}
+
+.task-progress-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--task-progress-track);
+}
+
+.task-progress-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--task-progress-track);
+}
+
+.task-progress-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.task-progress-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.task-progress-number {
+  appearance: textfield;
+}
+
+.task-progress-number::-webkit-inner-spin-button,
+.task-progress-number::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* Day notes editor (Tiptap): minimal typography for the markdown blocks. */
+.note-editor {
+  font-family: var(--font-body-md);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-on-surface);
+  min-height: 12rem;
+  overflow-wrap: anywhere;
+}
+.note-editor > * + * { margin-top: 0.6em; }
+.note-editor h1 { font-size: 1.4em; font-weight: 700; line-height: 1.25; }
+.note-editor h2 { font-size: 1.2em; font-weight: 600; line-height: 1.3; }
+.note-editor h3 { font-size: 1.05em; font-weight: 600; }
+.note-editor ul { list-style: disc; padding-left: 1.4em; }
+.note-editor ol { list-style: decimal; padding-left: 1.4em; }
+.note-editor li > p { margin: 0; }
+.note-editor ul[data-type='taskList'] { list-style: none; padding-left: 0.2em; }
+.note-editor ul[data-type='taskList'] li { display: flex; gap: 0.5em; align-items: flex-start; }
+.note-editor ul[data-type='taskList'] li > label { margin-top: 0.25em; user-select: none; }
+.note-editor ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
+.note-editor ul[data-type='taskList'] li[data-checked='true'] > div { text-decoration: line-through; color: var(--color-on-surface-variant); }
+.note-editor blockquote { border-left: 3px solid var(--color-outline-variant); padding-left: 0.9em; color: var(--color-on-surface-variant); }
+.note-editor code { background: var(--color-surface-container); border-radius: 4px; padding: 0.1em 0.35em; font-size: 0.9em; }
+.note-editor pre { background: var(--color-surface-container); border-radius: 8px; padding: 0.7em 0.9em; overflow-x: auto; }
+.note-editor pre code { background: none; padding: 0; }
+@media (max-width: 1023px) {
+  .note-editor { font-size: 16px; line-height: 25px; min-height: 0; }
+}
+/* A keyboard key (Settings → Shortcuts, sidebar key hints). */
+.kbd {
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-outline-variant);
+  border-bottom-width: 2px;
+  border-radius: 0.4rem;
+  background: var(--color-surface-container);
+  font: 600 12px/1 var(--font-body-md);
+  color: var(--color-on-surface);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: 0;
+  text-transform: none;
+}
+@keyframes kbd-recording { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.kbd-recording { animation: kbd-recording 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kbd-recording { animation: none; } }
+.kbd-sm { min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem; font-size: 11px; color: var(--color-on-surface-variant); }
+@media (min-width: 1024px) {
+  .kbd { font: 500 11.5px/1 var(--font-mono); font-feature-settings: normal; }
+  .kbd-sm { font-size: 11px; }
+}
+
+/* Segmented switch (Claude Design cdmm-next): pick one view of the same
+ * thing. 32px tall, 28px for .sm (only inside cards), 3px inset, the chosen
+ * option lifted on secondary-container. Buttons carry role="tab" and
+ * aria-selected. */
+.seg {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border: 1px solid var(--color-outline-variant); border-radius: 0.6rem;
+  background: var(--color-surface-container-low);
+}
+.seg > button {
+  height: 26px; padding: 0 0.75rem; border-radius: 0.45rem;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  font: 500 13px/18px var(--font-body-md); letter-spacing: 0; text-transform: none;
+  color: var(--color-on-surface-variant);
+  transition: background-color .15s, color .15s;
+}
+.seg > button:hover { color: var(--color-on-surface); }
+.seg > button[aria-selected="true"] {
+  background: var(--color-secondary-container); color: var(--color-on-secondary-container);
+  font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.seg.sm > button { height: 22px; padding: 0 0.55rem; font-size: 12px; }
+.seg > button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+/* Loading screen (Claude Design Loading-Next): the logo's now line sweeps
+ * and a short bar runs under the wordmark. */
+@keyframes cdmm-now-sweep { 0%, 100% { transform: translateY(-14px); } 50% { transform: translateY(10px); } }
+@keyframes cdmm-bar-run { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.logo-sweep { animation: cdmm-now-sweep 2.4s cubic-bezier(.45, 0, .55, 1) infinite; }
+.load-run { animation: cdmm-bar-run 1.3s cubic-bezier(.45, 0, .55, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .logo-sweep, .load-run { animation: none; } }
+
+/* Desktop undo toast (layout/DesktopUndoToast): bottom centre of the page
+ * column, slides up, a bar runs out while Undo is on offer. */
+.d-toast {
+  position: absolute; left: 50%; bottom: 1.5rem; z-index: 40; translate: -50% 0;
+  max-width: min(32rem, calc(100% - 3rem)); overflow: hidden;
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.4rem 0.4rem 1rem;
+  border-radius: 0.75rem; border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-high); box-shadow: var(--shadow-elev-3);
+  animation: cdmm-toast-in .32s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+.d-toast.out { animation: cdmm-toast-out .22s ease-in forwards; }
+.d-toast .bar {
+  position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--color-primary);
+  transform-origin: left; animation: cdmm-toast-bar linear forwards;
+}
+
+/* Desktop year (calendar/YearView.tsx): one day of a month card, and the
+ * legend swatches. l0–l4 = heat level (focus quartile or plan kept), np = a
+ * day without a plan in "Plan kept" mode, fut = still ahead (pl: has a plan),
+ * today = ringed. Levels 3–4 take dark ink (light on the light theme's dark
+ * greens) so the number stays readable. */
+:root { --yr-ink-strong: #ffffff; }
+html[data-theme='dark'] { --yr-ink-strong: #0B0B0A; }
+.yr-day {
+  position: relative; aspect-ratio: 1; border-radius: 3px; padding: 0; border: 0;
+  display: flex; align-items: center; justify-content: center;
+  font: 500 9.5px/1 var(--font-body-md); font-variant-numeric: tabular-nums;
+  color: var(--color-on-surface-variant); background: transparent;
+}
+.yr-day:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.yr-day:hover { filter: brightness(1.15); }
+.yr-day.l0, .yr-swatch.l0 { background: var(--color-heatmap-0); box-shadow: inset 0 0 0 1px rgb(103 100 91 / 0.35); }
+.yr-day.l1, .yr-swatch.l1 { background: var(--color-heatmap-1); }
+.yr-day.l2, .yr-swatch.l2 { background: var(--color-heatmap-2); }
+.yr-day.l3, .yr-swatch.l3 { background: var(--color-heatmap-3); }
+.yr-day.l4, .yr-swatch.l4 { background: var(--color-heatmap-4); }
+.yr-day.l3, .yr-day.l4 { color: var(--yr-ink-strong); }
+.yr-day.np { background: var(--color-surface-container); }
+.yr-day.fut { color: color-mix(in srgb, var(--color-on-surface-variant) 55%, transparent); }
+.yr-day.fut.pl, .yr-swatch.pl { box-shadow: inset 0 0 0 1.5px var(--color-primary); }
+.yr-day.today { box-shadow: 0 0 0 2px var(--color-on-surface); z-index: 1; }
+.yr-swatch { width: 0.7rem; height: 0.7rem; border-radius: 3px; flex: none; }
+
+/* Desktop day: the folded note shows its first lines and fades out. */
+.note-folded {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+.note-folded .note-editor { min-height: 0; }
+.note-editor a { text-decoration: underline; color: var(--color-secondary); }
+.note-editor hr { border: 0; border-top: 1px solid var(--color-outline-variant); }
+.note-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-on-surface-variant);
+  opacity: 0.6;
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* iOS Safari sizes date/time fields by their native control and ignores the
+ * box width, so in a grid they spill into the neighbouring field. Dropping the
+ * native appearance makes them obey width/min-width; the picker still opens.
+ * The value is centred and an empty field collapses in height by default. */
+@layer base {
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  input::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.5em;
+  }
+}
+
+/* ---- Mobile redesign (below lg) ----------------------------------------
+ * Ported from the "CDMM Mobile" canvas (m.css). Everything here only applies
+ * under 1024px; the desktop layout is untouched.
+ *
+ * The phone UI is drawn at 0.88 scale (times the interface size setting) with CSS zoom on <body> (bodyZoom()
+ * reads it for pointer math). Viewport units and env() insets are not scaled
+ * by zoom's parent, so anything sized from them divides by --app-zoom. */
+:root {
+  --app-zoom: 1;
+}
+/* The interface size setting (hooks/useUiScale.ts) overrides --app-zoom
+ * inline on <html>, on every screen size, so the zoom rules apply everywhere. */
+body {
+  zoom: var(--app-zoom);
+}
+.overlay-root {
+  top: calc(var(--vv-top, 0px) / var(--app-zoom));
+  height: calc(var(--vv-height, 100vh) / var(--app-zoom));
+}
+.safe-area-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--app-zoom));
+}
+@media (max-width: 1023px) {
+  :root {
+    --app-zoom: 0.88;
+  }
+}
+
+
+/* Mobile type: utilities (not components) so `max-lg:` variants work on
+ * shared desktop markup. */
+@utility m-lbl { font: 700 10px/13px var(--font-label-sm); letter-spacing: .12em; text-transform: uppercase; }
+@utility m-lbm { font: 700 11px/13px var(--font-label-md); letter-spacing: .1em; text-transform: uppercase; }
+@utility m-h1 { font: 600 22px/29px var(--font-headline-md); letter-spacing: -.01em; margin: 0; }
+@utility m-h2 { font: 700 19px/26px var(--font-headline-md); margin: 0; }
+@utility m-dsp { font: 700 38px/45px var(--font-display-lg); letter-spacing: -.02em; }
+@utility m-mut { color: var(--color-on-surface-variant); }
+@utility m-sm { font-size: 11px; line-height: 16px; }
+
+@layer components {
+  /* icons */
+  .m-ic { font-size: 22px; line-height: 1; width: 1em; height: 1em; flex: none; }
+  .m-ic.s { font-size: 18px; }
+  .m-ic.xs { font-size: 14px; }
+  .m-ic.l { font-size: 26px; }
+
+  .m-tr { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .m-num { font-variant-numeric: tabular-nums; }
+
+  /* header */
+  .m-hdr { display: flex; align-items: center; gap: 2px; padding: 6px 8px 0 6px; min-height: 50px; flex: none; }
+  .m-ib { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--color-on-surface-variant); border-radius: 9.6px; padding: 0; }
+  .m-ib:disabled { opacity: .4; }
+  .m-ttl { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; border: 0; background: none; color: var(--color-on-surface); text-align: left; padding: 0 4px; font: 600 15px/20px var(--font-headline-md); }
+  .m-pill { height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--color-outline-variant); border-radius: 9.6px; background: none; color: var(--color-on-surface-variant); flex: none; }
+  /* a 36px pill still answers a 44px touch */
+  .m-pill { position: relative; }
+  .m-pill::after { content: ""; position: absolute; inset: -4px 0; }
+
+  /* segmented */
+  .m-seg { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--color-outline-variant); background: var(--color-surface-container-low); border-radius: 9.6px; }
+  .m-seg > * { flex: 1 1 0; min-width: 0; height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: none; border-radius: 7px; color: var(--color-on-surface-variant); font: 700 10px/13px var(--font-label-sm); letter-spacing: .12em; text-transform: uppercase; }
+  .m-seg > .on { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .m-seg.sm2 > * { height: 30px; }
+  /* Todo quadrant tabs: icon + open count, the picked one also named and wider. */
+  .m-quad > * { gap: 5px; }
+  .m-quad > .on { flex-grow: 1.6; }
+  .m-quad .n { letter-spacing: 0; font-size: 12px; }
+  .m-badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--color-primary); color: var(--color-on-primary); font: 700 10px/16px var(--font-label-sm); text-align: center; letter-spacing: 0; }
+
+  /* bottom chrome */
+  .m-dock { flex: none; margin: 0 8px 6px; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline-variant); border-radius: 12px; box-shadow: var(--shadow-elev-1); color: var(--color-on-surface); }
+  /* Idle bar's Start (StartDock). */
+  .m-dock-start { height: 40px; padding: 0 14px 0 10px; gap: 6px; }
+  .m-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+  /* buttons */
+  .m-btn { height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--color-outline-variant); border-radius: 9.6px; background: none; color: var(--color-on-surface-variant); font: 700 11px/13px var(--font-label-md); letter-spacing: .1em; text-transform: uppercase; flex: none; }
+  .m-btn.pri { background: var(--color-primary); color: var(--color-on-primary); border-color: transparent; }
+  .m-btn.err { background: var(--color-error-container); color: var(--color-on-error-container); border-color: transparent; }
+  .m-btn.wide { width: 100%; }
+  .m-btn.sq { width: 44px; padding: 0; }
+  .m-btn:disabled { opacity: .4; }
+  .m-fab { position: absolute; right: 16px; bottom: 14px; width: 56px; height: 56px; border-radius: 12px; border: 0; background: var(--color-primary); color: var(--color-on-primary); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-elev-3); z-index: 20; }
+  /* Day view panel switch (Day / Stat / Check / Notes), floating over the panel. */
+  .m-pp { position: absolute; left: 50%; touch-action: manipulation; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline-variant); box-shadow: var(--shadow-elev-3); z-index: 20; }
+  .m-pp > button { min-width: 48px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--color-on-surface-variant); display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; padding: 0; }
+  .m-pp > .on { background: var(--color-secondary-container); color: var(--color-on-secondary-container); padding: 0 12px 0 10px; }
+  .m-pp .m-badge { position: absolute; top: 3px; right: 4px; min-width: 14px; height: 14px; font-size: 9px; line-height: 14px; padding: 0 3px; }
+  /* A list under the switch scrolls its last row clear of it (--pill-clear from PanelPill). */
+  .m-pill-clear { padding-bottom: var(--pill-clear, 80px) !important; }
+
+  /* chips and fields */
+  .m-chip { height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; flex: none; border: 1px solid var(--color-outline-variant); border-radius: 9.6px; background: var(--color-surface-container-low); color: var(--color-on-surface); font: 500 13px/19px var(--font-body-md); white-space: nowrap; }
+  .m-chip.on { border-color: var(--color-outline); background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .m-chip.sq { width: 44px; padding: 0; justify-content: center; }
+  .m-sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .m-in { height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: var(--color-surface-container-low); border: 1px solid var(--color-outline-variant); border-radius: 6.4px; color: var(--color-on-surface); font: 400 14px/20px var(--font-body-md); min-width: 0; width: 100%; outline: none; text-align: left; }
+  /* Typed text a little larger than labels. (maximum-scale=1 in the
+     viewport already keeps iOS from zooming into small fields.) */
+  input.m-in, textarea.m-in, select.m-in { font-size: 16px; }
+  /* Auto-growing fields (AutoGrowTextarea): the height follows the text. */
+  textarea.m-in { display: block; height: auto; min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
+  .m-in:has(> textarea) { height: auto; min-height: 44px; }
+  .m-in:focus, .m-in:focus-within { border-color: var(--color-primary); }
+  .m-in::placeholder, .m-in .ph { color: var(--color-on-surface-variant); opacity: 1; }
+  input.m-in, textarea.m-in { -webkit-user-select: text; user-select: text; }
+  .m-fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .m-scx { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: none; touch-action: pan-x; }
+  .m-scx::-webkit-scrollbar { display: none; }
+  .m-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* sheets */
+  .m-scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+  .m-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px) / var(--app-zoom)); background: var(--color-surface-container-lowest); color: var(--color-on-surface); border-top: 1px solid var(--color-outline-variant); border-radius: 12px 12px 0 0; box-shadow: var(--shadow-elev-3); outline: none; }
+  .m-grab { width: 36px; height: 4px; border-radius: 2px; background: var(--color-outline); opacity: .7; margin: 0 auto 2px; flex: none; }
+  .m-shd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .m-toast { position: absolute; left: 16px; right: 16px; height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 6px 0 16px; border-radius: 12px; background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); box-shadow: var(--shadow-elev-3); }
+  .m-toast .m-btn { color: inherit; border: 0; height: 44px; padding: 0 12px; }
+  /* The undo toast: app colors, slides up from the dock and back down. */
+  .m-toast.undo { overflow: hidden; gap: 10px; padding-left: 14px; background: var(--color-surface-container-high); color: var(--color-on-surface); border: 1px solid var(--color-outline-variant); animation: cdmm-toast-in .32s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+  .m-toast.undo.out { animation: cdmm-toast-out .22s ease-in forwards; }
+  .m-toast.undo .m-btn { color: var(--color-primary); }
+  .m-toast.undo .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--color-primary); transform-origin: left; animation: cdmm-toast-bar linear forwards; }
+
+  /* list rows */
+  .m-li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid var(--color-outline-variant); position: relative; background: var(--color-background); }
+  .m-cb { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--color-outline); flex: none; display: flex; align-items: center; justify-content: center; color: var(--color-on-primary); background: none; padding: 0; }
+  .m-cb.on { background: var(--color-primary); border-color: var(--color-primary); }
+  .m-est { height: 24px; padding: 0 8px; border: 1px solid var(--color-outline-variant); border-radius: 6.4px; display: flex; align-items: center; gap: 4px; color: var(--color-on-surface-variant); font-size: 11px; flex: none; }
+
+  /* cards / sections */
+  .m-card { border: 1px solid var(--color-outline-variant); border-radius: 12px; background: var(--color-background); }
+  .m-rule { height: 1px; background: var(--color-outline-variant); flex: none; }
+  .m-bar { height: 6px; border-radius: 3px; background: var(--color-surface-container); overflow: hidden; display: block; }
+  .m-bar > i { display: block; height: 100%; border-radius: 3px; }
+  .m-tile { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 1px solid var(--color-outline-variant); min-width: 0; }
+  .m-tile b { font: 700 19px/26px var(--font-headline-md); }
+
+  /* Statistics: the period chip in the header and the Overview tiles. */
+  .m-chip-period { height: 36px; padding: 0 8px 0 12px; gap: 4px; margin-right: 8px; align-self: center; }
+  .m-stat-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .m-stat-tiles .m-tile b { font-size: 24px; line-height: 30px; }
+
+  /* month (MonthAgenda) */
+  .m-mwd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 0 12px; height: 24px; align-items: center; text-align: center; flex: none; }
+  .m-mg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 0 12px; flex: none; }
+  .m-mc { height: 52px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0 0; border-radius: 9.6px; border: 1px solid transparent; background: none; color: var(--color-on-surface); font: 500 13px/16px var(--font-body-md); min-width: 0; }
+  .m-mc b { font-weight: 500; }
+  .m-mc i { display: block; width: 30px; max-width: 80%; height: 4px; border-radius: 2px; background: var(--c); flex: none; }
+  .m-mc i.p { background: transparent; border: 1.5px solid var(--c); }
+  .m-mc.out { color: var(--color-on-surface-variant); opacity: .45; }
+  .m-mc.today b { color: var(--color-primary); font-weight: 700; }
+  .m-mc.sel { background: var(--color-secondary-container); border-color: var(--color-outline); }
+  .m-mc.sel b { width: 22px; height: 22px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); line-height: 22px; text-align: center; font-weight: 700; }
+  .m-ag { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: 0; border-top: 1px solid var(--color-outline-variant); background: none; color: var(--color-on-surface); width: 100%; }
+  .m-ag .tm { width: 44px; flex: none; text-align: left; color: var(--color-on-surface-variant); font-size: 12px; }
+  .m-ag .bk { width: 4px; height: 28px; border-radius: 2px; background: var(--c); flex: none; }
+  .m-ag .bk.p { background: transparent; border: 1.5px solid var(--c); }
+
+  /* year (YearGrid): month cards, days tinted by focus minutes */
+  .m-yr { padding: 4px 16px 0; }
+  .m-yr-sum { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 2px 12px; }
+  .m-yr-leg { display: flex; align-items: center; gap: 4px; padding-bottom: 4px; }
+  .m-yr-leg > i { display: block; width: 10px; height: 10px; border-radius: 3px; }
+  .m-yr-leg > :first-child { margin-right: 2px; }
+  .m-yr-leg > :last-child { margin-left: 2px; }
+  .m-yr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .m-ym { background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline-variant); border-radius: 12px; padding: 10px 10px 8px; min-width: 0; }
+  .m-ym.cur { border-color: var(--color-outline); }
+  .m-ym-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2px 6px; }
+  .m-ym-h .m-lbl { font-size: 11px; color: var(--color-on-surface); }
+  .m-ym.cur .m-ym-h .m-lbl { color: var(--color-primary); }
+  .m-ym-d { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; column-gap: 1px; }
+  .m-ym-d .wd { text-align: center; font: 600 9px/14px var(--font-label-sm); letter-spacing: .06em; color: var(--color-on-surface-variant); opacity: .7; }
+  .m-yd { height: 22px; border: 0; padding: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: none; color: var(--color-on-surface); font: 500 11px/1 var(--font-body-sm); font-variant-numeric: tabular-nums; }
+  .m-yd.l1 { background: var(--color-heatmap-1); }
+  .m-yd.l2 { background: var(--color-heatmap-2); }
+  .m-yd.l3 { background: var(--color-heatmap-3); color: #fff; }
+  .m-yd.l4 { background: var(--color-heatmap-4); color: #fff; }
+  html[data-theme='dark'] .m-yd:is(.l3, .l4) { color: var(--color-background); }
+  .m-yd.today { box-shadow: inset 0 0 0 1.5px var(--color-primary); font-weight: 700; }
+  .m-yd.fut { color: var(--color-on-surface-variant); opacity: .55; }
+}
+
+/* Phone add bar (Checklist, Todo): at the bottom of its pane, and while its
+ * field has focus pinned right above the on-screen keyboard (--vv-* from
+ * services/keyboardInset.ts; fixed coordinates are inside the zoomed body). */
+@media (max-width: 1023px) {
+  .m-addbar {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--color-surface-container-lowest);
+    border-top: 1px solid var(--color-outline-variant);
+  }
+  /* Notes tab: the formatting bar sits on the keyboard while the note is
+   * edited, like the add bar below; the note keeps room to scroll past it. */
+  .m-notes:focus-within .m-notes-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: calc((var(--vv-top, 0px) + var(--vv-height, 100vh)) / var(--app-zoom));
+    transform: translateY(-100%);
+    z-index: 90;
+  }
+  .m-notes:focus-within .m-notes-body {
+    padding-bottom: 72px !important;
+    scroll-padding-bottom: 72px;
+  }
+  .m-addbar:focus-within {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: calc((var(--vv-top, 0px) + var(--vv-height, 100vh)) / var(--app-zoom));
+    transform: translateY(-100%);
+    z-index: 90;
+    box-shadow: var(--shadow-elev-3);
+  }
+}
+
+/* Phone motion: sheets rise from the bottom edge, pages and the day's panels
+ * slide in from the side they are on, presses answer at once. Transform and
+ * opacity only, so iOS can run it all on the compositor. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes cdmm-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes cdmm-page-from-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes cdmm-page-from-left {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 1023px) {
+  .m-sheet.animate-slide-up,
+  .m-sheet-in {
+    animation: cdmm-sheet-in 0.42s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+  .page-from-right { animation: cdmm-page-from-right 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+  .page-from-left { animation: cdmm-page-from-left 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+
+  /* A row lights up under the finger — after a beat, so a scroll that starts
+   * on it (which cancels :active) doesn't flash it. */
+  .m-press { transition: background-color 0.2s ease-out; }
+  .m-press:active { background-color: var(--color-surface-container-low); transition: background-color 0.1s ease-out 60ms; }
+
+  .m-cb { transition: background-color 0.18s ease-out, border-color 0.18s ease-out, transform 0.15s ease-out; }
+  :active > .m-cb { transform: scale(0.88); }
+  .m-tr { transition: color 0.2s ease-out; }
+  /* A row added while the list is on screen. */
+  .m-row-in { animation: cdmm-fade-up 0.32s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+
+  /* Bottom nav: the active pill slides between tabs (MobileNav). */
+  .m-nav-pill { transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1); }
+  .m-nav a:active .m-nav-ic { transform: scale(0.88); }
+  .m-nav-ic { transition: transform 0.15s ease-out, color 0.2s ease-out; }
+}
+
+/* Statistics: wide cards with a compact content scale. */
+.statistics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+}
+.statistics-page .statistics-card {
+  min-height: 240px;
+  padding: 22px;
+  gap: 18px;
+}
+@media (min-width: 1280px) {
+  .statistics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1600px) {
+  .statistics-page { gap: 22px; }
+  .statistics-grid { gap: 22px; }
+  .statistics-page .statistics-card { min-height: 260px; padding: 24px; gap: 20px; }
+  .statistics-page .statistics-card .text-section { font-size: 16px; line-height: 22px; }
+  .statistics-page .statistics-card :is(.text-body, .lg\:text-body) { font-size: 14px; line-height: 21px; }
+  .statistics-page .statistics-card :is(.text-meta, .lg\:text-meta) { font-size: 12.5px; line-height: 18px; }
+  .statistics-page .statistics-card :is(.text-caption, .lg\:text-caption) { font-size: 12px; line-height: 16px; }
+  .statistics-page .statistics-card :is(.text-control, .lg\:text-control) { font-size: 13px; line-height: 18px; }
+  .statistics-page .statistics-card :is(.text-stat, .lg\:text-stat) { font-size: 24px; line-height: 30px; }
+  .statistics-summary .lg\:text-stat { font-size: 28px; line-height: 35px; }
+  .statistics-summary { padding-block: 4px 8px; }
+  .statistics-page .statistics-chart-plot { height: 200px; }
+  .statistics-card:is([aria-label="When you study"], [aria-label="Consistency"]) button.no-press { max-height: 26px; }
+}
+@media (min-width: 2200px) {
+  .statistics-page .statistics-card { min-height: 280px; padding: 26px; gap: 22px; }
+  .statistics-page .statistics-chart-plot { height: 220px; }
+}

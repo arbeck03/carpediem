@@ -1,0 +1,26 @@
+services:
+  cdmm:
+    build: .
+    container_name: cdmm
+    environment:
+      - OPENROUTER_API_KEY
+    restart: unless-stopped
+    expose:
+      - "5173"
+    volumes:
+      # SQLite database lives here — back it up by copying ./data/cdmm.db
+      - ./data:/app/data
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      CDMM_HOST: ${CDMM_HOST:-localhost}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config
+    depends_on:
+      - cdmm
