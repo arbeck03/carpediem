@@ -7,15 +7,19 @@ import {
   userHasData, getState, importSnapshot, applyChanges, getChanges, getCursor,
 } from './db.mjs';
 import {
-  USERNAME_RE, MIN_PASSWORD_LEN, hashPassword, verifyPassword,
-  createSessionToken, lookupSession, deleteSession, touchSession, bearerToken, rateLimit,
+  USERNAME_RE, MIN_PASSWORD_LEN, MAX_PASSWORD_LEN, hashPassword, verifyPassword, verifyAgainstNothing,
+  createSessionToken, lookupSession, deleteSession, touchSession, bearerToken, rateLimit, clientIp,
+  listSessions, revokeSession, revokeOtherSessions,
 } from './auth.mjs';
+import { exportIcs, exportJson, importPayload } from './export.mjs';
 import { vapidPublicKey, pushToUser } from './push.mjs';
 import { getGlance, setTodoDone, startPairing, confirmPairing, pollPairing } from './glance.mjs';
 
 const MAX_BODY = 5 * 1024 * 1024; // 5 MB
 
 const loginLimiter = rateLimit({ windowMs: 60_000, max: 10 });
+// Per account, so guesses spread over many addresses still hit a ceiling.
+const accountLimiter = rateLimit({ windowMs: 15 * 60_000, max: 20 });
 const registerLimiter = rateLimit({ windowMs: 3600_000, max: 20 });
 const assistantLimiter = rateLimit({ windowMs: 60_000, max: 10 });
 const transcriptionLimiter = rateLimit({ windowMs: 60_000, max: 10 });
@@ -23,6 +27,10 @@ const speechLimiter = rateLimit({ windowMs: 60_000, max: 10 });
 const speechCache = new Map();
 const speechCacheTtl = 5 * 60_000;
 const pairLimiter = rateLimit({ windowMs: 60_000, max: 10 });
+const pairPollLimiter = rateLimit({ windowMs: 60_000, max: 60 });
+const exportLimiter = rateLimit({ windowMs: 60_000, max: 10 });
+/** The assistant's prompts and parsers are Russian; transcription follows them. */
+const ASSISTANT_LANGUAGE = process.env.CDMM_ASSISTANT_LANGUAGE || 'ru';
 
 async function synthesizeSpeech({ model, voice, input, responseFormat, signal }) {
   const audio = await fetch('https://openrouter.ai/api/v1/audio/speech', {
@@ -61,17 +69,21 @@ function sendJson(res, status, obj) {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
+    let tooLarge = false;
     const chunks = [];
     req.on('data', (c) => {
+      if (tooLarge) return; // drain the rest so the 413 can still be sent
       size += c.length;
       if (size > MAX_BODY) {
+        tooLarge = true;
+        chunks.length = 0;
         reject({ status: 413, message: 'Body too large' });
-        req.destroy();
         return;
       }
       chunks.push(c);
     });
     req.on('end', () => {
+      if (tooLarge) return;
       const text = Buffer.concat(chunks).toString('utf8');
       if (!text) return resolve({});
       try {
@@ -82,12 +94,6 @@ function readBody(req) {
     });
     req.on('error', reject);
   });
-}
-
-function clientIp(req) {
-  const fwd = req.headers?.['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd) return fwd.split(',')[0].trim();
-  return req.socket?.remoteAddress || 'unknown';
 }
 
 function validateUsername(username) {
@@ -110,15 +116,21 @@ export async function handleApi(db, req, res, pathname) {
     const password = typeof body.password === 'string' ? body.password : '';
     if (!validateUsername(username)) return sendJson(res, 400, { error: 'Username must be 3-32 chars: letters, digits, _ or -' }), true;
     if (password.length < MIN_PASSWORD_LEN) return sendJson(res, 400, { error: `Password must be at least ${MIN_PASSWORD_LEN} characters` }), true;
+    if (password.length > MAX_PASSWORD_LEN) return sendJson(res, 400, { error: 'Password is too long' }), true;
     if (db.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE').get(username)) {
       return sendJson(res, 409, { error: 'Username is taken' }), true;
     }
-    const { salt, hash } = hashPassword(password);
+    const { salt, hash } = await hashPassword(password);
     const id = randomUUID();
-    db.prepare('INSERT INTO users (id, username, pass_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)').run(
-      id, username, hash, salt, Date.now()
-    );
-    const token = createSessionToken(db, id);
+    try {
+      db.prepare('INSERT INTO users (id, username, pass_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)').run(
+        id, username, hash, salt, Date.now()
+      );
+    } catch {
+      // Taken by a concurrent registration while the password was hashing.
+      return sendJson(res, 409, { error: 'Username is taken' }), true;
+    }
+    const token = createSessionToken(db, id, req.headers['user-agent']);
     return sendJson(res, 201, { token, username }), true;
   }
 
@@ -128,22 +140,28 @@ export async function handleApi(db, req, res, pathname) {
     try { body = await readBody(req); } catch (e) { return sendJson(res, e.status || 400, { error: e.message || 'Bad request' }), true; }
     const username = typeof body.username === 'string' ? body.username.trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';
+    if (password.length > MAX_PASSWORD_LEN) return sendJson(res, 401, { error: 'Invalid username or password' }), true;
+    if (!accountLimiter(`login:${username.toLowerCase()}`)) return sendJson(res, 429, { error: 'Too many requests' }), true;
     const user = username ? db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE').get(username) : null;
-    if (!user || !verifyPassword(password, user.salt, user.pass_hash)) {
-      // Constant-ish failure path; scrypt in verifyPassword keeps timing even.
+    // An unknown name still pays for one scrypt, so timing doesn't reveal which names exist.
+    const ok = user ? await verifyPassword(password, user.salt, user.pass_hash) : await verifyAgainstNothing(password);
+    if (!ok) {
       return sendJson(res, 401, { error: 'Invalid username or password' }), true;
     }
-    const token = createSessionToken(db, user.id);
+    const token = createSessionToken(db, user.id, req.headers['user-agent']);
     return sendJson(res, 200, { token, username: user.username }), true;
   }
 
   // Watch pairing: the watch has no account yet, so these two are open.
   if (pathname === '/api/pair/start' && method === 'POST') {
     if (!pairLimiter(clientIp(req))) return sendJson(res, 429, { error: 'Too many requests' }), true;
-    return sendJson(res, 200, startPairing()), true;
+    const pairing = startPairing();
+    if (!pairing) return sendJson(res, 503, { error: 'Too many pending pairings, try again shortly' }), true;
+    return sendJson(res, 200, pairing), true;
   }
 
   if (pathname === '/api/pair/poll' && method === 'POST') {
+    if (!pairPollLimiter(clientIp(req))) return sendJson(res, 429, { error: 'Too many requests' }), true;
     let body;
     try { body = await readBody(req); } catch (e) { return sendJson(res, e.status || 400, { error: e.message || 'Bad request' }), true; }
     const result = pollPairing(typeof body.pairId === 'string' ? body.pairId : '');
@@ -181,7 +199,7 @@ export async function handleApi(db, req, res, pathname) {
     let body;
     try { body = await readBody(req); } catch (e) { return sendJson(res, e.status || 400, { error: e.message || 'Bad request' }), true; }
     try {
-      importSnapshot(db, userId, body);
+      importSnapshot(db, userId, importPayload(body));
       return sendJson(res, 200, { ok: true, cursor: getCursor(db, userId) }), true;
     } catch (e) {
       return sendJson(res, e.status || 500, { error: e.message || 'Import failed' }), true;
@@ -237,7 +255,7 @@ export async function handleApi(db, req, res, pathname) {
       const transcribe = model => fetch('https://openrouter.ai/api/v1/audio/transcriptions', {
         method: 'POST', signal: AbortSignal.timeout(12000),
         headers: { Authorization: 'Bearer ' + process.env.OPENROUTER_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, language: 'ru',
+        body: JSON.stringify({ model, language: ASSISTANT_LANGUAGE,
           input_audio: { data: wav.toString('base64'), format: 'wav' } }),
       });
       let upstream = await transcribe('microsoft/mai-transcribe-2');
@@ -345,7 +363,10 @@ export async function handleApi(db, req, res, pathname) {
     try { body = await readBody(req); } catch (e) { return sendJson(res, e.status || 400, { error: e.message || 'Bad request' }), true; }
     if (typeof body.id !== 'string') return sendJson(res, 400, { error: 'Missing id' }), true;
     if (!setTodoDone(db, userId, body.id, body.completed !== false)) return sendJson(res, 404, { error: 'No such task' }), true;
-    return sendJson(res, 200, getGlance(db, userId)), true;
+    // Answer for the caller's own day, as GET /api/glance does.
+    const day = typeof body.day === 'string' ? body.day : null;
+    const timeZone = typeof body.timeZone === 'string' ? body.timeZone : null;
+    return sendJson(res, 200, getGlance(db, userId, Date.now(), day, timeZone)), true;
   }
 
   if (pathname === '/api/pair/confirm' && method === 'POST') {
@@ -358,6 +379,85 @@ export async function handleApi(db, req, res, pathname) {
       return sendJson(res, 404, { error: 'Wrong or expired code' }), true;
     }
     return sendJson(res, 200, { ok: true }), true;
+  }
+
+  // ---- account ----
+
+  if (pathname === '/api/sessions' && method === 'GET') {
+    return sendJson(res, 200, { sessions: listSessions(db, userId, bearerToken(req)) }), true;
+  }
+
+  if (pathname === '/api/sessions/revoke' && method === 'POST') {
+    let body;
+    try { body = await readBody(req); } catch (e) { return sendJson(res, e.status || 400, { error: e.message || 'Bad request' }), true; }
+    if (body.others === true) {
+      return sendJson(res, 200, { ok: true, revoked: revokeOtherSessions(db, userId, bearerToken(req)) }), true;
+    }
+    if (!revokeSession(db, userId, body.id)) return sendJson(res, 404, { error: 'No such session' }), true;
+    return sendJson(res, 200, { ok: true, revoked: 1 }), true;
+  }
+
+  if (pathname === '/api/password' && method === 'POST') {
+    if (!accountLimiter(`password:${userId}`)) return sendJson(res, 429, { error: 'Too many requests' }), true;
+    let body;
+    try { body = await readBody(req); } catch (e) { return sendJson(res, e.status || 400, { error: e.message || 'Bad request' }), true; }
+    const current = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+    const next = typeof body.newPassword === 'string' ? body.newPassword : '';
+    if (next.length < MIN_PASSWORD_LEN) return sendJson(res, 400, { error: `Password must be at least ${MIN_PASSWORD_LEN} characters` }), true;
+    if (next.length > MAX_PASSWORD_LEN) return sendJson(res, 400, { error: 'Password is too long' }), true;
+    const user = db.prepare('SELECT salt, pass_hash FROM users WHERE id = ?').get(userId);
+    if (current.length > MAX_PASSWORD_LEN || !(await verifyPassword(current, user.salt, user.pass_hash))) {
+      return sendJson(res, 403, { error: 'Current password is wrong' }), true;
+    }
+    const { salt, hash } = await hashPassword(next);
+    db.prepare('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?').run(hash, salt, userId);
+    // Anyone holding an old session (a lost phone, a shared computer) is signed out.
+    const revoked = revokeOtherSessions(db, userId, bearerToken(req));
+    return sendJson(res, 200, { ok: true, revoked }), true;
+  }
+
+  if (pathname === '/api/account/delete' && method === 'POST') {
+    if (!accountLimiter(`delete:${userId}`)) return sendJson(res, 429, { error: 'Too many requests' }), true;
+    let body;
+    try { body = await readBody(req); } catch (e) { return sendJson(res, e.status || 400, { error: e.message || 'Bad request' }), true; }
+    const password = typeof body.password === 'string' ? body.password : '';
+    const user = db.prepare('SELECT salt, pass_hash FROM users WHERE id = ?').get(userId);
+    if (password.length > MAX_PASSWORD_LEN || !(await verifyPassword(password, user.salt, user.pass_hash))) {
+      return sendJson(res, 403, { error: 'Password is wrong' }), true;
+    }
+    // Every table except push_sent cascades from users.
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.prepare('DELETE FROM push_sent WHERE user_id = ?').run(userId);
+      db.prepare('DELETE FROM users WHERE id = ?').run(userId);
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
+    return sendJson(res, 200, { ok: true }), true;
+  }
+
+  if ((pathname === '/api/export' || pathname === '/api/export.ics') && method === 'GET') {
+    if (!exportLimiter(userId)) return sendJson(res, 429, { error: 'Too many requests' }), true;
+    const day = new Date().toISOString().slice(0, 10);
+    if (pathname.endsWith('.ics')) {
+      res.writeHead(200, {
+        'Content-Type': 'text/calendar; charset=utf-8',
+        'Content-Disposition': `attachment; filename="cdmm-${day}.ics"`,
+        'Cache-Control': 'no-store',
+      });
+      res.end(exportIcs(db, userId));
+      return true;
+    }
+    const user = db.prepare('SELECT username FROM users WHERE id = ?').get(userId);
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Disposition': `attachment; filename="cdmm-${day}.json"`,
+      'Cache-Control': 'no-store',
+    });
+    res.end(JSON.stringify(exportJson(db, userId, user.username)));
+    return true;
   }
 
   if (pathname === '/api/push/key' && method === 'GET') {

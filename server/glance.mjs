@@ -161,6 +161,8 @@ export function setTodoDone(db, userId, id, done, now = Date.now()) {
 // receives a session token of its own. Nothing is typed on the watch.
 
 const PAIR_TTL_MS = 10 * 60_000;
+/** Pending codes at once. Bounds memory and keeps a free 6-digit code easy to find. */
+const MAX_PENDING_PAIRS = 1000;
 /** pairId -> { code, expires, userId?, token?, username? } */
 const pairs = new Map();
 
@@ -168,11 +170,14 @@ function sweep(now = Date.now()) {
   for (const [id, p] of pairs) if (p.expires < now) pairs.delete(id);
 }
 
+/** A new pairing, or null while too many are pending. */
 export function startPairing() {
   sweep();
+  if (pairs.size >= MAX_PENDING_PAIRS) return null;
+  const used = new Set([...pairs.values()].map((p) => p.code));
   let code;
   do code = String(randomInt(0, 1_000_000)).padStart(6, '0');
-  while ([...pairs.values()].some((p) => p.code === code));
+  while (used.has(code));
   const pairId = randomBytes(24).toString('base64url');
   pairs.set(pairId, { code, expires: Date.now() + PAIR_TTL_MS });
   return { pairId, code, expiresIn: PAIR_TTL_MS / 1000 };

@@ -34,7 +34,8 @@ class Api(private val store: Store) {
     }
 
     fun setTodoDone(id: String, done: Boolean): String =
-        request("POST", "/api/glance/todo", JSONObject().put("id", id).put("completed", done))
+        request("POST", "/api/glance/todo", JSONObject().put("id", id).put("completed", done)
+            .put("day", java.time.LocalDate.now().toString()).put("timeZone", java.time.ZoneId.systemDefault().id))
 
     data class Pairing(val pairId: String, val code: String)
 

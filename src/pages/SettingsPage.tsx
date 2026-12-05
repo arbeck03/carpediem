@@ -9,6 +9,7 @@ import { useUiScale, UI_SCALES } from '../hooks/useUiScale';
 import { useOverscrollSpring } from '../hooks/useOverscrollSpring';
 import { SettingsNav } from '../components/settings/SettingsNav';
 import { DevicesPanel } from '../components/settings/DevicesPanel';
+import { AccountPanel } from '../components/settings/AccountPanel';
 import type { ThemeMode } from '../types';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { ensurePushSubscription, notificationPermission, pushEndpoint, requestNotificationPermission, sendTestPush, showNotification, type NotifyPermission } from '../services/notifications';
@@ -92,6 +93,13 @@ export function SettingsPage({ onLogout }: SettingsPageProps) {
 
   const handleLogout = useCallback(() => {
     void logoutRemote();
+    clearSession();
+    clearAllLocalData();
+    onLogout();
+  }, [onLogout]);
+
+  // The server already removed the account and its sessions: only clear this device.
+  const handleAccountDeleted = useCallback(() => {
     clearSession();
     clearAllLocalData();
     onLogout();
@@ -235,6 +243,11 @@ export function SettingsPage({ onLogout }: SettingsPageProps) {
             <DevicesPanel mobile />
           </section>
 
+          <section className="flex flex-col" style={{ gap: 8 }}>
+            <span className="m-lbl m-mut">{translate("Account")}</span>
+            <AccountPanel mobile onDeleted={handleAccountDeleted} />
+          </section>
+
           <button type="button" className="m-btn err wide" style={{ marginTop: 'auto' }} onClick={handleLogout}>
             <span className="material-symbols-outlined m-ic s">logout</span>
             {translate("Logout")}
@@ -292,6 +305,7 @@ export function SettingsPage({ onLogout }: SettingsPageProps) {
                   {translate("Your data syncs across devices under this account.")}
                 </p>
               </div>
+              <AccountPanel mobile={false} onDeleted={handleAccountDeleted} />
             </div>
           )}
           {activeSection === 'general' && (

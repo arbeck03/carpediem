@@ -8,7 +8,7 @@ services:
     expose:
       - "5173"
     volumes:
-      # SQLite database lives here — back it up by copying ./data/cdmm.db
+      # Database, push key and daily backups (data/backups) live here — keep the whole directory
       - ./data:/app/data
   caddy:
     image: caddy:2-alpine
